@@ -1,0 +1,13 @@
+# SOLO
+./legacy-miner \
+  --stratum=stratum+tcp://pool.example:3331 \
+  --user=YOUR_WALLET \
+  --pass=x \
+  --threads=12
+
+# PPLNS
+./legacy-miner \
+  --stratum=stratum+tcp://pool.example:3333 \
+  --user=YOUR_WALLET \
+  --pass=x \
+  --threads=12

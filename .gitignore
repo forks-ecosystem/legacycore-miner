@@ -1,4 +1,19 @@
-.opencode
-/legacy-miner
-build/
-!build/Dockerfile.cross
+# Go
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Local configuration
+.env
+*.local
+
+# Runtime data
+/tmp/
+/data/
+*.log
+
+# IDE
+.idea/
+.vscode/

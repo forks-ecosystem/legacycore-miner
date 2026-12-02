@@ -16,7 +16,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-var version = "v1.2.2"
+var version = "v2.1.1"
+stratumURL := flag.String("stratum", "", "Stratum pool URL")
+poolUser   := flag.String("user", "", "Pool username / wallet")
+poolPass   := flag.String("pass", "x", "Pool password")
 
 type minerFileConfig struct {
 	RPC         string `json:"rpc,omitempty"`
