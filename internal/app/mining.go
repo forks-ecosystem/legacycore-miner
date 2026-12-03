@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/legacycoin/standalone-miner/internal/consensus"
+	"github.com/forks-ecosystem/legacycore-miner/internal/consensus"
 )
 
 func mineBlock(hasher Hasher, base [80]byte, bits uint32, workers int, done <-chan struct{}) (uint32, bool) {

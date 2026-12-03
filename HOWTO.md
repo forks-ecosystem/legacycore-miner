@@ -48,9 +48,9 @@ Output: `./legacy-miner`.
 
 ### Project Structure
 
-The entry point is at `cmd/legacy-miner/main.go`. All application logic lives
+The entry point is at `cmd/legacycore-miner/main.go`. All application logic lives
 in `internal/app/` as a single `app` package. The build system handles this
-transparently — you only need `make` or `go build ./cmd/legacy-miner`.
+transparently — you only need `make` or `go build ./cmd/legacycore-miner`.
 
 ---
 

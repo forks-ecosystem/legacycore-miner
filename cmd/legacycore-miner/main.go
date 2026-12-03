@@ -9,20 +9,22 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/legacycoin/standalone-miner/gpu"
-	"github.com/legacycoin/standalone-miner/internal/app"
-	"github.com/legacycoin/standalone-miner/internal/chaincfg"
+	"github.com/forks-ecosystem/legacycore-miner/gpu"
+	"github.com/forks-ecosystem/legacycore-miner/internal/app"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chaincfg"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
 
 var version = "v2.1.1"
-stratumURL := flag.String("stratum", "", "Stratum pool URL")
-poolUser   := flag.String("user", "", "Pool username / wallet")
-poolPass   := flag.String("pass", "x", "Pool password")
 
 type minerFileConfig struct {
 	RPC         string `json:"rpc,omitempty"`
+	Stratum     string `json:"stratum,omitempty"`
+	Wallet      string `json:"wallet,omitempty"`
+	Worker      string `json:"worker,omitempty"`
+	StratumUser string `json:"stratum_user,omitempty"`
+	StratumPass string `json:"stratum_pass,omitempty"`
 	PubKeyHash  string `json:"pubkeyhash,omitempty"`
 	Threads     int    `json:"threads,omitempty"`
 	RPCUser     string `json:"rpcuser,omitempty"`
@@ -59,6 +61,11 @@ func init() {
 		fmt.Fprintf(os.Stderr, "Modes:\n")
 		fmt.Fprintf(os.Stderr, "  (no flags)       Start TUI in benchmark mode\n")
 		fmt.Fprintf(os.Stderr, "  --rpc <url>      Start TUI in RPC mining mode\n")
+		fmt.Fprintf(os.Stderr, "  --stratum <host:port>  Start TUI in Stratum pool mode\n")
+		fmt.Fprintf(os.Stderr, "  --stratum-user <wallet.worker>  Pool worker name\n")
+		fmt.Fprintf(os.Stderr, "  --wallet <address>       Pool wallet address\n")
+		fmt.Fprintf(os.Stderr, "  --worker <name>          Pool worker name\n")
+		fmt.Fprintf(os.Stderr, "  --stratum-pass <password>       Pool worker password\n")
 		fmt.Fprintf(os.Stderr, "\n")
 		fmt.Fprintf(os.Stderr, "Config:\n")
 		fmt.Fprintf(os.Stderr, "  --config <path>      JSON config file (defaults for all flags)\n")
@@ -134,6 +141,11 @@ func main() {
 
 	flag.String("config", configPath, "Path to JSON config file")
 	rpcURL := flag.String("rpc", cfg.RPC, "")
+	stratumURL := flag.String("stratum", cfg.Stratum, "Stratum server host:port")
+	wallet := flag.String("wallet", cfg.Wallet, "Pool wallet address")
+	worker := flag.String("worker", cfg.Worker, "Pool worker name")
+	stratumUser := flag.String("stratum-user", cfg.StratumUser, "Stratum worker wallet.worker")
+	stratumPass := flag.String("stratum-pass", cfg.StratumPass, "Stratum worker password")
 	rpcUser := flag.String("rpcuser", cfg.RPCUser, "")
 	rpcPass := flag.String("rpcpass", cfg.RPCPass, "")
 	dataDir := flag.String("datadir", cfg.DataDir, "")
@@ -145,6 +157,27 @@ func main() {
 	totalMiners := flag.Uint("total-miners", cfgTotalMiners, "Total number of miner instances sharing nonce space")
 	testnet := flag.Bool("testnet", cfgTestnet, "Use testnet parameters")
 	flag.Parse()
+
+	if *rpcURL != "" && *stratumURL != "" {
+		fmt.Fprintln(os.Stderr, "ERROR: choose either --rpc or --stratum")
+		os.Exit(1)
+	}
+	stratumAuthUser := *stratumUser
+	if *wallet != "" || *worker != "" {
+		if *wallet == "" || *worker == "" {
+			fmt.Fprintln(os.Stderr, "ERROR: both --wallet and --worker are required")
+			os.Exit(1)
+		}
+		if *stratumUser != "" {
+			fmt.Fprintln(os.Stderr, "ERROR: use --wallet/--worker or --stratum-user, not both")
+			os.Exit(1)
+		}
+		stratumAuthUser = *wallet + "." + *worker
+	}
+	if *stratumURL != "" && stratumAuthUser == "" {
+		fmt.Fprintln(os.Stderr, "ERROR: provide --wallet and --worker, or legacy --stratum-user")
+		os.Exit(1)
+	}
 
 	if *threads < 1 {
 		*threads = 1
@@ -180,6 +213,9 @@ func main() {
 		RPCURL:      *rpcURL,
 		RPCUser:     *rpcUser,
 		RPCPass:     *rpcPass,
+		StratumURL:  *stratumURL,
+		StratumUser: stratumAuthUser,
+		StratumPass: *stratumPass,
 		DataDir:     *dataDir,
 		PubKeyHash:  *pubKeyHash,
 		RigName:     *rig,
@@ -192,6 +228,11 @@ func main() {
 
 	if *rpcURL != "" {
 		appCfg.Mode = app.ModeRPC
+	}
+	if *stratumURL != "" {
+		appCfg.Mode = app.ModeStratum
+	}
+	if *stratumURL != "" {
 	}
 
 	if *gpuEnable {

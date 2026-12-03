@@ -1,4 +1,4 @@
-module github.com/legacycoin/standalone-miner
+module github.com/forks-ecosystem/legacycore-miner
 
 go 1.25.0
 

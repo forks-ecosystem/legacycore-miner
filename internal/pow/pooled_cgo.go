@@ -3,8 +3,8 @@
 package pow
 
 import (
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
-	"github.com/legacycoin/standalone-miner/internal/wire"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/wire"
 )
 
 func (p *PooledYespower) HashHeader(header wire.BlockHeader) (chainhash.Hash, error) {

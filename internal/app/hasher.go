@@ -1,9 +1,9 @@
 package app
 
 import (
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
-	"github.com/legacycoin/standalone-miner/internal/pow"
-	"github.com/legacycoin/standalone-miner/internal/wire"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/pow"
+	"github.com/forks-ecosystem/legacycore-miner/internal/wire"
 )
 
 type Hasher interface {

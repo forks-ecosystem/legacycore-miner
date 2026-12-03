@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
-	"github.com/legacycoin/standalone-miner/internal/consensus"
-	"github.com/legacycoin/standalone-miner/internal/wire"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/consensus"
+	"github.com/forks-ecosystem/legacycore-miner/internal/wire"
 )
 
 func (m *Model) startMining() {
@@ -35,7 +35,7 @@ func (m *Model) startMining() {
 		case ModeRPC:
 			m.runRPCLoop(ctx)
 		case ModeStratum:
-			m.runBenchLoop(ctx)
+			m.runStratumLoop(ctx)
 		}
 	}()
 
@@ -219,17 +219,17 @@ func (m *Model) runRPCGPULoop(ctx context.Context) {
 				m.tmplState.mu.Unlock()
 
 				writeNonce(raw, nonceFound)
-				m.found++
+				m.found.Add(1)
 
 				if err := client.SubmitBlock(hex.EncodeToString(raw)); err != nil {
 					errStr := err.Error()
 					if strings.Contains(errStr, "already") || strings.Contains(errStr, "stale") {
-						m.stale++
+						m.stale.Add(1)
 					} else {
-						m.rejected++
+						m.rejected.Add(1)
 					}
 				} else {
-					m.accepted++
+					m.accepted.Add(1)
 				}
 
 				select {
@@ -239,10 +239,10 @@ func (m *Model) runRPCGPULoop(ctx context.Context) {
 
 				select {
 				case m.statsCh <- statsMsg{
-					found:    m.found,
-					accepted: m.accepted,
-					rejected: m.rejected,
-					stale:    m.stale,
+					found:    m.found.Load(),
+					accepted: m.accepted.Load(),
+					rejected: m.rejected.Load(),
+					stale:    m.stale.Load(),
 					height:   height,
 					bits:     fmt.Sprintf("%08x", bits),
 					running:  true,
@@ -375,17 +375,17 @@ func (m *Model) runRPCLoop(ctx context.Context) {
 		writeNonce(raw, nonce)
 		blockHex := hex.EncodeToString(raw)
 
-		m.found++
+		m.found.Add(1)
 
 		if err := client.SubmitBlock(blockHex); err != nil {
 			errStr := err.Error()
 			if strings.Contains(errStr, "already") || strings.Contains(errStr, "stale") {
-				m.stale++
+				m.stale.Add(1)
 			} else {
-				m.rejected++
+				m.rejected.Add(1)
 			}
 		} else {
-			m.accepted++
+			m.accepted.Add(1)
 		}
 
 		select {
@@ -399,10 +399,10 @@ func (m *Model) runRPCLoop(ctx context.Context) {
 
 		select {
 		case m.statsCh <- statsMsg{
-			found:    m.found,
-			accepted: m.accepted,
-			rejected: m.rejected,
-			stale:    m.stale,
+			found:    m.found.Load(),
+			accepted: m.accepted.Load(),
+			rejected: m.rejected.Load(),
+			stale:    m.stale.Load(),
 			height:   height,
 			bits:     fmt.Sprintf("%08x", bits),
 			running:  true,

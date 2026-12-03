@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"io"
 
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
 )
 
 type BlockHeader struct {

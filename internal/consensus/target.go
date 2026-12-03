@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math/big"
 
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
 )
 
 var (

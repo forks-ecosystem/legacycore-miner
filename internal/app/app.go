@@ -6,9 +6,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/legacycoin/standalone-miner/gpu"
-	"github.com/legacycoin/standalone-miner/internal/chaincfg"
-	"github.com/legacycoin/standalone-miner/internal/pow"
+	"github.com/forks-ecosystem/legacycore-miner/gpu"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chaincfg"
+	"github.com/forks-ecosystem/legacycore-miner/internal/pow"
 )
 
 const maxHist = 55
@@ -43,6 +43,9 @@ type Config struct {
 	RPCURL          string
 	RPCUser         string
 	RPCPass         string
+	StratumURL      string
+	StratumUser     string
+	StratumPass     string
 	DataDir         string
 	PubKeyHash      string
 	RigName         string
@@ -90,18 +93,21 @@ type Model struct {
 	minerID     uint32
 	totalMiners uint32
 
-	rpcURL    string
-	rpcUser   string
-	rpcPass   string
-	dataDir   string
-	pubKeyHex string
+	rpcURL      string
+	rpcUser     string
+	rpcPass     string
+	stratumURL  string
+	stratumUser string
+	stratumPass string
+	dataDir     string
+	pubKeyHex   string
 
 	history  []float64
 	hashPrev uint64
-	found    uint64
-	accepted uint64
-	rejected uint64
-	stale    uint64
+	found    atomic.Uint64
+	accepted atomic.Uint64
+	rejected atomic.Uint64
+	stale    atomic.Uint64
 	height   int
 	bits     string
 	lastStat time.Time
@@ -164,6 +170,9 @@ func NewModel(cfg Config) *Model {
 		rpcURL:          cfg.RPCURL,
 		rpcUser:         cfg.RPCUser,
 		rpcPass:         cfg.RPCPass,
+		stratumURL:      cfg.StratumURL,
+		stratumUser:     cfg.StratumUser,
+		stratumPass:     cfg.StratumPass,
 		dataDir:         cfg.DataDir,
 		pubKeyHex:       cfg.PubKeyHash,
 		history:         make([]float64, 0, maxHist),

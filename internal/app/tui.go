@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/legacycoin/standalone-miner/internal/chaincfg"
-	"github.com/legacycoin/standalone-miner/internal/config"
-	"github.com/legacycoin/standalone-miner/internal/wire"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chaincfg"
+	"github.com/forks-ecosystem/legacycore-miner/internal/config"
+	"github.com/forks-ecosystem/legacycore-miner/internal/wire"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -156,10 +156,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "b", "B":
 			m.miningCancel()
 			m.mode = (m.mode + 1) % 3
-			m.found = 0
-			m.accepted = 0
-			m.rejected = 0
-			m.stale = 0
+			m.found.Store(0)
+			m.accepted.Store(0)
+			m.rejected.Store(0)
+			m.stale.Store(0)
 			m.startMining()
 			return m, tea.Batch(m.statsCmd(), tickCmd())
 		case "+", "=":
@@ -177,7 +177,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, tea.Batch(m.statsCmd(), tickCmd())
 			}
 		case "r", "R":
-			if m.mode == ModeRPC && m.rpcURL != "" {
+			if (m.mode == ModeRPC && m.rpcURL != "") || (m.mode == ModeStratum && m.stratumURL != "") {
 				m.miningCancel()
 				m.startMining()
 				return m, tea.Batch(m.statsCmd(), tickCmd())
@@ -186,12 +186,6 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case statsMsg:
 		if msg.running {
-			if msg.found > 0 || msg.found != m.found {
-				m.found = msg.found
-				m.accepted = msg.accepted
-				m.rejected = msg.rejected
-				m.stale = msg.stale
-			}
 			if msg.height > 0 {
 				m.height = msg.height
 				m.bits = msg.bits
@@ -322,11 +316,12 @@ func (m *Model) View() string {
 			modeInfo += fmt.Sprintf("  height=%d", m.height)
 		}
 	case ModeStratum:
-		modeInfo = "stratum (not implemented)"
+		modeInfo = fmt.Sprintf("Stratum → %s", m.stratumURL)
 	}
 
 	shareLine := fmt.Sprintf("found=%d  accepted=%d  rejected=%d  stale=%d",
-		m.found, m.accepted, m.rejected, m.stale)
+		m.found.Load(), m.accepted.Load(),
+		m.rejected.Load(), m.stale.Load())
 
 	helpLine := "[b] mode  [+/-] threads  [r] restart  [q] quit"
 

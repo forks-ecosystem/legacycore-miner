@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 
-	"github.com/legacycoin/standalone-miner/internal/chainhash"
+	"github.com/forks-ecosystem/legacycore-miner/internal/chainhash"
 )
 
 const (
